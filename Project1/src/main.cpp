@@ -3,19 +3,20 @@
 #include <algorithm>
 #include <iterator>
 #include <numeric>
+#include <string>
 #include <vector>
 
 struct Brick {
-	//TODO:
-	//Rectangle (fór position, widht, height)
-	//Color
-	//health
-	// is_dead() / is_alive(),  get_rect()
+  // TODO:
+  // Rectangle (fór position, widht, height)
+  // Color
+  // health
+  //  is_dead() / is_alive(),  get_rect()
 };
 
 struct Ball {
-	//position, velocity, color, radius
-	//update(), render(), get_rect()
+  // position, velocity, color, radius
+  // update(), render(), get_rect()
 };
 
 struct Paddle {
@@ -24,20 +25,24 @@ struct Paddle {
 };
 
 class Game {
-public: 
-  Game() {
-	  //TODO: create window!
+public:
+  Game(std::string title, int width, int height, int fps = 60) {
+    InitWindow(width, height, title.c_str());
+    SetTargetFPS(fps);
   }
-  ~Game() {
-	  //close window / "return the resource" 
-  }
+  ~Game() { CloseWindow(); }
   void run() {
-	  //TODO: implement game loop
+    while (WindowShouldClose() == false) {
+      // TODO: update() and render()
+      BeginDrawing();
+      ClearBackground(BLACK);      
+      EndDrawing();
+    }
   }
 };
 
 int main() {
-  Game game;
+  Game game("Breakout", 720, 360);
   game.run();
   return 0;
 }
