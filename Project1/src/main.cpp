@@ -167,6 +167,29 @@ class Game{
 		}
 	}
 
+	void check_collisions_with_bricks(){
+		//find first brick that collides with the ball (if any!)
+		auto it = std::find_if(bricks.begin(), bricks.end(), [&](const Brick& b){
+			return b.alive() && CheckCollisionRecs(ball.get_rect(), b.get_rect());
+							   });
+		if(it == bricks.end()){
+			return; //early return, since we have no collision and nothing else to do here.
+		}
+		
+		it->health -= 1; //note the arrow operator, since 'it' is an iterator (like a pointer).
+		Rectangle overlap = GetCollisionRec(ball.get_rect(), it->get_rect());		
+		bool hitFromSide = overlap.width < overlap.height;
+		if(hitFromSide){
+			float nudge = (ball.vel.x > 0 ? overlap.width : -overlap.width);
+			ball.nudge(Axis::X, nudge);
+			ball.bounce(Axis::X);
+		} else{
+			float nudge = (ball.vel.y > 0 ? overlap.height : -overlap.height);
+			ball.nudge(Axis::Y, nudge);
+			ball.bounce(Axis::Y);
+		}
+	}
+
 	void update(float dt){
 		if(ball.is_still()){
 			DrawText("Press SPACE to launch the ball", 20, WINDOW_HEIGHT - 28, 19, GRAY);
@@ -190,6 +213,9 @@ class Game{
 				ball.nudge(Axis::Y, nudge);
 			}
 		}
+
+		check_collisions_with_bricks();
+		std::erase_if(bricks, [](const Brick& b){ return !b.alive(); });
 	}
 
 	void render() const{
