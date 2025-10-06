@@ -3,6 +3,7 @@
 #include <vector>
 #include <string>
 #include <algorithm>
+#include <cassert>
 
 constexpr auto WINDOW_WIDTH = 720;
 constexpr auto WINDOW_HEIGHT = 360;
@@ -112,6 +113,21 @@ struct Ball{
 			pos.x += delta;
 		}
 	}
+
+	void separate_from(Rectangle other_rect){
+		assert(CheckCollisionRecs(get_rect(), other_rect)); //it is a bug to call GetCollisionRec if there is no collision. We use assertion to catch this during development.
+		Rectangle overlap = GetCollisionRec(get_rect(), other_rect);
+		bool hitFromSide = overlap.width < overlap.height;		
+		if(hitFromSide){
+			float delta = (vel.x > 0 ? -overlap.width : overlap.width);
+			nudge(Axis::X, delta);
+			bounce(Axis::X);
+		} else{
+			float delta = (vel.y > 0 ? -overlap.height : overlap.height);
+			nudge(Axis::Y, delta);
+			bounce(Axis::Y);
+		}
+	}
 };
 
 struct Paddle{
@@ -177,41 +193,19 @@ class Game{
 		}
 		
 		it->health -= 1; //note the arrow operator, since 'it' is an iterator (like a pointer).
-		Rectangle overlap = GetCollisionRec(ball.get_rect(), it->get_rect());		
-		bool hitFromSide = overlap.width < overlap.height;
-		if(hitFromSide){
-			float nudge = (ball.vel.x > 0 ? overlap.width : -overlap.width);
-			ball.nudge(Axis::X, nudge);
-			ball.bounce(Axis::X);
-		} else{
-			float nudge = (ball.vel.y > 0 ? overlap.height : -overlap.height);
-			ball.nudge(Axis::Y, nudge);
-			ball.bounce(Axis::Y);
-		}
+		ball.separate_from(it->get_rect());
 	}
 
 	void update(float dt){
-		if(ball.is_still()){
-			DrawText("Press SPACE to launch the ball", 20, WINDOW_HEIGHT - 28, 19, GRAY);
-			if(IsKeyPressed(KEY_SPACE)){
-				ball.launch();
-			}
+		if(IsKeyPressed(KEY_SPACE) && ball.is_still()){
+			ball.launch();			
 		}
+
 		paddle.update(dt);
 		ball.update(dt);
 
-		if(CheckCollisionRecs(paddle.get_rect(), ball.get_rect())){
-			Rectangle overlap = GetCollisionRec(paddle.get_rect(), ball.get_rect());
-			bool hitFromSide = overlap.width < overlap.height;
-			if(hitFromSide){ // the overlap is smaller on X, so we should separate on the X axis			
-				float nudge = (ball.vel.x > 0 ? -overlap.width : overlap.width); //determine which side to nudge the ball towards
-				ball.bounce(Axis::X);
-				ball.nudge(Axis::X, nudge); //nudge the ball out of the collision								
-			} else{ //smaller overlap on Y axis, so let's separate on this instead
-				float nudge = (ball.vel.y > 0 ? -overlap.height : overlap.height);
-				ball.bounce(Axis::Y);
-				ball.nudge(Axis::Y, nudge);
-			}
+		if(CheckCollisionRecs(ball.get_rect(), paddle.get_rect())){
+			ball.separate_from(paddle.get_rect()); 			
 		}
 
 		check_collisions_with_bricks();
@@ -220,11 +214,14 @@ class Game{
 
 	void render() const{
 		BeginDrawing();
-		ClearBackground(BLACK);
+		ClearBackground(BLACK);		
 		paddle.render();
 		ball.render();
 		for(const auto& brick : bricks){		
 			brick.render();			
+		}
+		if(ball.is_still()){
+			DrawText("Press SPACE to launch the ball", 20, WINDOW_HEIGHT - 28, 19, GRAY);
 		}
 		EndDrawing();
 	}
