@@ -8,7 +8,7 @@ constexpr auto PADDLE_SPEED = 400.0f;
 constexpr auto PADDLE_WIDTH = 80.0f;
 constexpr auto PADDLE_HEIGHT = 14.0f;
 
-struct Brick{	
+struct Brick{
 	// Rectangle (for position, width, height)
 	// Color
 	// health
@@ -23,18 +23,25 @@ struct Ball{
 
 struct Paddle{
 	Rectangle rect{0.0f, 0.0f, PADDLE_WIDTH, PADDLE_HEIGHT};
-	Color color{RAYWHITE};
-	Vector2 vel{0.0f, 0.0f};
-	//center_at_bottom(), get_center_x()
+	Color color{RAYWHITE};	
 
-	void update(float dt){		
+	Paddle(){
+		reset_position();		
+	}
+
+	void update(float dt){
 		if(IsKeyDown(KEY_LEFT)){
 			rect.x -= PADDLE_SPEED * dt;
 		}
 		if(IsKeyDown(KEY_RIGHT)){
 			rect.x += PADDLE_SPEED * dt;
 		}
-		//TODO: keep in bounds! consider std::clamp
+
+		if(rect.x < 0){ //keep paddle in window. TODO: replace this branch with std::clamp
+			rect.x = 0;
+		} else if(rect.x > WINDOW_WIDTH - rect.width){
+			rect.x = WINDOW_WIDTH - rect.width;
+		}
 	}
 
 	void render() const{
@@ -44,6 +51,11 @@ struct Paddle{
 	Rectangle get_rect() const{
 		return rect;
 	}
+
+	void reset_position(float margin = 24.0f){
+		rect.x = (WINDOW_WIDTH * 0.5f) - (rect.width * 0.5f);
+		rect.y = WINDOW_HEIGHT - margin - rect.height;
+	}
 };
 
 class Game{
@@ -52,11 +64,11 @@ class Game{
 	//std::vector<Brick> bricks
 	//score
 
-	void update(float dt){ 
-		paddle.update(dt); 
+	void update(float dt){
+		paddle.update(dt);
 	}
 
-	void render() const {
+	void render() const{
 		BeginDrawing();
 		ClearBackground(BLACK);
 		paddle.render();
@@ -69,8 +81,8 @@ public:
 		SetTargetFPS(fps);
 	}
 
-	~Game(){ 
-		CloseWindow(); 
+	~Game(){
+		CloseWindow();
 	}
 
 	void run(){
