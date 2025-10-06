@@ -120,11 +120,25 @@ class Game{
 	//score
 
 	void update(float dt){
-		if(IsKeyPressed(KEY_SPACE) && ball.is_still()){
-			ball.launch();
+		if(ball.is_still()){
+			DrawText("Press SPACE to launch the ball", 20, WINDOW_HEIGHT-28, 19, GRAY);
+			if(IsKeyPressed(KEY_SPACE)){
+				ball.launch();
+			}
 		}
 		paddle.update(dt);
 		ball.update(dt);
+
+		if(CheckCollisionRecs(paddle.get_rect(), ball.get_rect())){ //rect-rect intersection test
+			Rectangle hit = GetCollisionRec(paddle.get_rect(), ball.get_rect());
+			if(hit.width < hit.height){ // smaller overlap on X, means we want to separate on the X axis
+				ball.vel.x *= -1.0f; //bounce X
+				ball.pos.x -= hit.width; //nudge the ball out of the collision				
+			} else{ //smaller overlap on Y axis, so let's separate on this instead
+				ball.vel.y *= -1.0f; //bounce Y
+				ball.pos.y -= hit.height;				
+			}
+		}
 	}
 
 	void render() const{
