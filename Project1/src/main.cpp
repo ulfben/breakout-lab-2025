@@ -6,7 +6,7 @@
 #include <cassert>
 
 constexpr auto WINDOW_WIDTH = 720;
-constexpr auto WINDOW_HEIGHT = 360;
+constexpr auto WINDOW_HEIGHT = 720;
 constexpr auto PADDLE_SPEED = 400.0f;
 constexpr auto PADDLE_WIDTH = 80.0f;
 constexpr auto PADDLE_HEIGHT = 14.0f;
@@ -169,17 +169,23 @@ class Game{
 	//score
 
 	void build_wall(){
-		const int columns = 12;
+		const int rows = 6u;
+		const int columns = 12u;
 		const float marginX = 16.0f; //distance from the screen edge, to first columsn of bricks
 		const float marginY = 60.0f; //distance from the screen top, to first line of bricks
 		const float gap = 4.0f; //space between bricks
 
 		bricks.clear(); // empty the vector first, just in case
-		for(int c = 0; c < columns; ++c){ //TODO: add multiple rows too! 
-			float x = marginX + (c * (BRICK_WIDTH + gap));
-			float y = marginY;
-			Color color = Color{160u, 140u, 255u, 255u}; //TODO: maybe vary color by colum or row? 
-			bricks.push_back(Brick(x, y, color));
+		for(auto r = 0u; r < rows; ++r){
+			for(auto c = 0u; c < columns; ++c){
+				float x = marginX + c * (BRICK_WIDTH + gap);
+				float y = marginY + r * (BRICK_HEIGHT + gap);
+				Color color = Color((unsigned char)(180u - r * 20u),
+									(unsigned char)(120u + r * 20u),
+									255u,
+									255u);
+				bricks.push_back(Brick(x, y, color));
+			}
 		}
 	}
 
