@@ -1,6 +1,7 @@
 #include "raylib.h"
 #include "raymath.h"
 #include <string>
+#include <algorithm>
 
 constexpr auto WINDOW_WIDTH = 720;
 constexpr auto WINDOW_HEIGHT = 360;
@@ -16,6 +17,8 @@ struct Brick{
 	//	update(dt), render(), is_dead(), get_rect()
 };
 
+enum class Axis{ X, Y };
+
 struct Ball{		
 	// nudge(delta), bounce(Axis)
 	Vector2 pos{0, 0};
@@ -29,23 +32,22 @@ struct Ball{
 		pos.x += vel.x * dt;
 		pos.y += vel.y * dt;
 
-		//keep pall in the window
-		if(pos.x < radius){ //left
-			pos.x = radius; //move the ball out of the wall, and then
-			vel.x *= -1.0f; //"bounce" off the wall by reversing (aka: reflecting) x velocity
+		//keep Ball in the window
+		if(pos.x < radius){ //left edge
+			pos.x = radius;
+			bounce(Axis::X);
 		}
-		if(pos.x > WINDOW_WIDTH-radius){ //right
+		if(pos.x > WINDOW_WIDTH-radius){ //right edge
 			pos.x = WINDOW_WIDTH - radius;
-			vel.x *= -1.0f;
+			bounce(Axis::X);
 		}
-		if(pos.y < radius){ //top
+		if(pos.y < radius){ //top edge
 			pos.y = radius; 
-			vel.y *= -1.0f; //"bounce" of the top wall by reflecting y velocity 
+			bounce(Axis::Y);
 		}
-
-		if(pos.y - radius > WINDOW_HEIGHT){
+		if(pos.y - radius > WINDOW_HEIGHT){ //bottom edge - you loose! :(
 			reset();
-		}
+		}		
 	}
 
 	void render() const{
@@ -66,13 +68,29 @@ struct Ball{
 		return Vector2Length(vel) < 0.01f;
 	}
 
-	Rectangle get_rect() const{ //remember that Paddle is a circle (position and radius), so we need to do a bit of math to get a Rectangle
-		return {
+	Rectangle get_rect() const{
+		return Rectangle{
 			pos.x - radius, //x
 			pos.y - radius, //y
 			radius * 2, //width
 			radius * 2 //height
 		};
+	}
+
+	void bounce(Axis axis){
+		if(axis == Axis::X){
+			vel.x *= -1.0f;
+		} else{
+			vel.y *= -1.0f;
+		}
+	}
+
+	void nudge(Axis axis, float delta){
+		if(axis == Axis::Y){
+			pos.y += delta;
+		} else{
+			pos.x += delta;
+		}
 	}
 };
 
@@ -91,12 +109,7 @@ struct Paddle{
 		if(IsKeyDown(KEY_RIGHT)){
 			rect.x += PADDLE_SPEED * dt;
 		}
-
-		if(rect.x < 0){ //keep paddle in window. TODO: replace this branch with std::clamp
-			rect.x = 0;
-		} else if(rect.x > WINDOW_WIDTH - rect.width){
-			rect.x = WINDOW_WIDTH - rect.width;
-		}
+		rect.x = std::clamp(rect.x, 0.0f, WINDOW_WIDTH - rect.width);	
 	}
 
 	void render() const{
@@ -129,14 +142,17 @@ class Game{
 		paddle.update(dt);
 		ball.update(dt);
 
-		if(CheckCollisionRecs(paddle.get_rect(), ball.get_rect())){ //rect-rect intersection test
-			Rectangle hit = GetCollisionRec(paddle.get_rect(), ball.get_rect());
-			if(hit.width < hit.height){ // smaller overlap on X, means we want to separate on the X axis
-				ball.vel.x *= -1.0f; //bounce X
-				ball.pos.x -= hit.width; //nudge the ball out of the collision				
+		if(CheckCollisionRecs(paddle.get_rect(), ball.get_rect())){
+			Rectangle overlap = GetCollisionRec(paddle.get_rect(), ball.get_rect());
+			bool hitFromSide = overlap.width < overlap.height;
+			if(hitFromSide){ // the overlap is smaller on X, so we should separate on the X axis			
+				float nudge = (ball.vel.x > 0 ? -overlap.width : overlap.width); //determine which side to nudge the ball towards
+				ball.bounce(Axis::X);
+				ball.nudge(Axis::X, nudge); //nudge the ball out of the collision								
 			} else{ //smaller overlap on Y axis, so let's separate on this instead
-				ball.vel.y *= -1.0f; //bounce Y
-				ball.pos.y -= hit.height;				
+				float nudge = (ball.vel.y > 0 ? -overlap.height : overlap.height);
+				ball.bounce(Axis::Y);
+				ball.nudge(Axis::Y, nudge);
 			}
 		}
 	}
