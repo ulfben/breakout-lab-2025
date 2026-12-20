@@ -24,3 +24,19 @@ By the end of the exercise, students should be able to:
 - Replace manual loops with expressive `std` algorithms
 - Apply basic lambda functions in practice
 - Structure a small game into logical parts (init, update, render, teardown)
+
+## Step by step
+
+The game is built in small steps, each tagged in the repository. Check out a tag to see the game at that point.
+
+| Tag | Step |
+| --- | --- |
+| [00-starter](https://github.com/ulfben/breakout-lab-2025/tree/00-starter) | A window and a game loop that runs until the player quits. |
+| [01-paddle](https://github.com/ulfben/breakout-lab-2025/tree/01-paddle) | A paddle that moves with the keyboard, stays inside the window and resets to the centre. |
+| [02-ball](https://github.com/ulfben/breakout-lab-2025/tree/02-ball) | A ball that can be served, moves and resets. |
+| [03-basic-collisions](https://github.com/ulfben/breakout-lab-2025/tree/03-basic-collisions) | Collisions between ball and paddle, and on-screen instructions for serving. |
+| [04-refactor-for-clarity](https://github.com/ulfben/breakout-lab-2025/tree/04-refactor-for-clarity) | Refactor: remove duplication and clarify the collision logic. |
+| [05-bricks](https://github.com/ulfben/breakout-lab-2025/tree/05-bricks) | A brick type and a wall built from bricks. |
+| [06-ball-vs-brick](https://github.com/ulfben/breakout-lab-2025/tree/06-ball-vs-brick) | The ball destroys bricks, and destroyed bricks are removed. |
+| [07-refactor-collisions](https://github.com/ulfben/breakout-lab-2025/tree/07-refactor-collisions) | Refactor: one way to handle all collisions, and a rendering fix. |
+| [08-brick-grid](https://github.com/ulfben/breakout-lab-2025/tree/08-brick-grid) | Several rows of bricks, coloured by row. |
